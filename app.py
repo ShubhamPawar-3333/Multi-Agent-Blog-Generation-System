@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from src.llms.groqllm import GroqLLM
 from src.graphs.graph_builder import GraphBuilder
+from src.prompts.manager import PromptManager
 from src.utils.logger import get_logger
 
 class BlogRequest(BaseModel):
@@ -20,7 +21,10 @@ class BlogRequest(BaseModel):
 load_dotenv()
 os.environ["LANGSMITH_API_KEY"] = os.getenv("LANGCHAIN_API_KEY", "")
 
-# LLMs are created per-prequest with user's API key
+# Prompt manager is shared across all requests (prompts are static config)
+prompt_manager = PromptManager()
+
+# LLMs are created per-request with user's API key
 
 app = FastAPI()
 
@@ -60,7 +64,7 @@ async def create_blogs(request:BlogRequest):
     quality_llm = groqllm.quality_llm()
 
     ## get the graph
-    graph_builder=GraphBuilder(fast_llm, quality_llm)
+    graph_builder=GraphBuilder(fast_llm, quality_llm, prompt_manager)
     
     if request.language:
         graph=graph_builder.setup_graph(usecase="language")
@@ -89,7 +93,7 @@ async def stream_blog(request: BlogRequest):
         fast_llm = groqllm.fast_llm()
         quality_llm = groqllm.quality_llm()
 
-        graph_builder = GraphBuilder(fast_llm, quality_llm)
+        graph_builder = GraphBuilder(fast_llm, quality_llm, prompt_manager)
 
         if request.language:
             graph = graph_builder.setup_graph(usecase="language")

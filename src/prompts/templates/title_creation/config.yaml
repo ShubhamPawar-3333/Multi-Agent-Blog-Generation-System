@@ -1,0 +1,7 @@
+name: title_creation
+version: "1.0.0"
+model_target: fast
+temperature: 0.8
+max_tokens: 256
+output_schema: TitleMeta
+description: "Generates SEO-optimized title and meta description from topic and outline."

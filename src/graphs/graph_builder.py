@@ -2,19 +2,22 @@ from langgraph.graph import StateGraph, START, END
 from src.llms.groqllm import GroqLLM
 from src.states.blogstate import BlogState
 from src.nodes.blog_node import BlogNode
+from src.prompts.manager import PromptManager
 
 class GraphBuilder:
-    def __init__(self, fast_llm, quality_llm):
+    def __init__(self, fast_llm, quality_llm, prompt_manager: PromptManager | None = None):
         self.fast_llm = fast_llm
         self.quality_llm = quality_llm
+        self.prompt_manager = prompt_manager or PromptManager()
         self.graph=StateGraph(BlogState)
+        self.blog_node_obj: BlogNode | None = None
 
     def build_topic_graph(self):
         """
         Build a graph to generate blogs based on topic
         """
-        self.blog_node_obj = BlogNode(self.fast_llm, self.quality_llm)
-
+        self.blog_node_obj = BlogNode(self.fast_llm, self.quality_llm, self.prompt_manager)
+        
         # Nodes
         self.graph.add_node("outline_generation", self.blog_node_obj.outline_generation)
         self.graph.add_node("title_creation",self.blog_node_obj.title_creation)
@@ -45,7 +48,7 @@ class GraphBuilder:
         """
         Build a graph to generate blogs based on language
         """
-        self.blog_node_obj = BlogNode(self.fast_llm, self.quality_llm)
+        self.blog_node_obj = BlogNode(self.fast_llm, self.quality_llm, self.prompt_manager)
 
         # Nodes
         self.graph.add_node("outline_generation", self.blog_node_obj.outline_generation)
@@ -88,7 +91,8 @@ class GraphBuilder:
 ## Below code is for the langsmith langgraph studio
 try:
     groq = GroqLLM()
-    graph_builder = GraphBuilder(groq.fast_llm(), groq.quality_llm())
+    prompt_manager = PromptManager()
+    graph_builder = GraphBuilder(groq.fast_llm(), groq.quality_llm(), prompt_manager)
     graph = graph_builder.build_language_graph().compile()
-except ValueError:
-    graph = None  # Studio unavailable without GROQ_API_KEY
+except (ValueError, FileNotFoundError):
+    graph = None  # Studio unavailable without GROQ_API_KEY or prompt templates

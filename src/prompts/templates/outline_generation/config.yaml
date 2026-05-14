@@ -1,0 +1,7 @@
+name: outline_generation
+version: "1.0.0"
+model_target: fast
+temperature: 0.7
+max_tokens: 1024
+output_schema: BlogOutline
+description: "Generates a structured blog outline with 3-5 sections and key points per section."

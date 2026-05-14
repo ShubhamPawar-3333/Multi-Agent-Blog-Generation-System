@@ -1,0 +1,7 @@
+name: intro_generation
+version: "1.0.0"
+model_target: quality
+temperature: 0.75
+max_tokens: 512
+output_schema: null
+description: "Writes an engaging introduction with a strong hook."

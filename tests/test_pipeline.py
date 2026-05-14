@@ -56,7 +56,7 @@ class TestTopicPipeline:
              }), \
              patch.object(BlogNode, 'takeaways_cta', return_value={"blog": sample_blog_complete}):
 
-            gb = GraphBuilder(MagicMock(), MagicMock())
+            gb = GraphBuilder(MagicMock(), MagicMock(), MagicMock())
             graph = gb.setup_graph("topic")
             result = graph.invoke({"topic": "Test Topic"})
 
@@ -119,7 +119,7 @@ class TestTopicPipeline:
              patch.object(BlogNode, 'review', side_effect=mock_review), \
              patch.object(BlogNode, 'takeaways_cta', return_value={"blog": blog_final}):
 
-            gb = GraphBuilder(MagicMock(), MagicMock())
+            gb = GraphBuilder(MagicMock(), MagicMock(), MagicMock())
             graph = gb.setup_graph("topic")
             result = graph.invoke({"topic": "Test Topic"})
 

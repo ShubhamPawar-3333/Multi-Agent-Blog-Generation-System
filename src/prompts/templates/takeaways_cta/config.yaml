@@ -1,0 +1,7 @@
+name: takeaways_cta
+version: "1.0.0"
+model_target: quality
+temperature: 0.6
+max_tokens: 512
+output_schema: TakeawayCTA
+description: "Generates key takeaways and call-to-action from the full blog content."

@@ -1,0 +1,7 @@
+name: section_generation
+version: "1.0.0"
+model_target: quality
+temperature: 0.7
+max_tokens: 2048
+output_schema: null
+description: "Generates detailed content for each blog section."
