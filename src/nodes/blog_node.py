@@ -5,7 +5,7 @@ Each node:
 1. Loads its prompt from PromptManager
 2. Builds the LangChain chain (prompt | llm)
 3. Invokes with retry
-4. Returns state updates
+4. Returns state updates with NEW object instances (no mutation)
 
 Prompt content lives in src/prompts/templates/ — edit there to change LLM behavior.
 """
@@ -30,9 +30,12 @@ SCHEMA_REGISTRY: dict[str, type] = {
 class BlogNode:
     """
     Pipeline node class — each method is a LangGraph node function.
-    
+
     Nodes are thin orchestrators: they load prompts, invoke LLMs, and return state updates.
     All prompt content and inference parameters are managed by PromptManager.
+
+    IMPORTANT: Nodes return NEW object instances rather than mutating existing state.
+    This ensures safety under retries, checkpointing, and potential parallelization.
     """
 
     def __init__(self, fast_llm, quality_llm, prompt_manager: PromptManager | None = None):
@@ -102,8 +105,9 @@ class BlogNode:
             "sections": sections_str,
         }))
 
-        blog.introduction = response.content.strip()
-        return {"blog": blog}
+        # Return a NEW Blog instance with introduction populated (no mutation)
+        updated_blog = blog.model_copy(update={"introduction": response.content.strip()})
+        return {"blog": updated_blog}
 
     def section_generation(self, state: BlogState):
         """Generate each blog section using the outline."""
@@ -128,7 +132,6 @@ class BlogNode:
                 "previous_sections": ", ".join(previous_headings) if previous_headings else "None (this is the first section)",
             }
 
-            # Add review_feedback for rewrite variant
             if review_feedback:
                 invoke_params["review_feedback"] = review_feedback
 
@@ -141,8 +144,9 @@ class BlogNode:
             ))
             previous_headings.append(section_data.heading)
 
-        blog.sections = sections
-        return {"blog": blog}
+        # Return a NEW Blog instance with sections populated (no mutation)
+        updated_blog = blog.model_copy(update={"sections": sections})
+        return {"blog": updated_blog}
 
     def takeaways_cta(self, state: BlogState):
         """Generate key takeaways and call-to-action from the full blog."""
@@ -158,9 +162,12 @@ class BlogNode:
         chain = prompt_template | structured_llm
         response = retry_llm_call(lambda: chain.invoke({"full_content": full_content}))
 
-        blog.key_takeaways = response.key_takeaways
-        blog.call_to_action = response.call_to_action
-        return {"blog": blog}
+        # Return a NEW Blog instance with takeaways and CTA populated (no mutation)
+        updated_blog = blog.model_copy(update={
+            "key_takeaways": response.key_takeaways,
+            "call_to_action": response.call_to_action,
+        })
+        return {"blog": updated_blog}
 
     def review(self, state: BlogState):
         """Score blog quality and provide improvement feedback."""

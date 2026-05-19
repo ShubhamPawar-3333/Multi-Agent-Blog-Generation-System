@@ -224,7 +224,17 @@ async function streamBlog(topic, language, apiKey, nodes) {
 
 // ===== Handle SSE Event =====
 function handleSSEEvent(data) {
-    if (data.node === 'complete') return;
+    if (data.node === 'complete') {
+        generateBtn.classList.remove('loading');
+        return;
+    }
+
+    // Handle error events from the backend
+    if (data.node === 'error') {
+        blogContent.innerHTML = `<p style="color: #f43f5e;">⚠️ ${data.error || 'Generation failed. Please try again.'}</p>`;
+        generateBtn.classList.remove('loading');
+        return;
+    }
 
     // Update blog content if available
     if (data.blog) {

@@ -5,8 +5,8 @@ venv = ".venv"
 
 [project]
 name = "blog-generator"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Agentic blog generation pipeline with self-review quality assurance"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -18,8 +18,13 @@ dependencies = [
     "langchain-groq>=1.1.2",
     "langgraph>=1.0.10",
     "langgraph-cli[inmem]>=0.4.12",
-    "pytest>=9.0.2",
+    "python-dotenv>=1.0.0",
     "pyyaml>=6.0.1",
     "uvicorn>=0.41.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.2",
     "watchdog>=6.0.0",
 ]
